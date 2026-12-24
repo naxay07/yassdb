@@ -4,7 +4,7 @@
 
 This is my first project, a Discord bot written in Python with discord.py. Now modernized for discord.py 2 and slash commands.
 
-Code of it probably sucks because it was written by a programming newbie, not by a gigachad
+Code of it probably sucks because it was written by a programming newbie, not by a gigachad. Though with the recent advancements in the AI technology, it's "modernized". Code probably sucks even more but every command works properly now*.
 
 ## Setup
 
@@ -19,10 +19,8 @@ cp .env.example .env   # then paste your bot token into it
 .venv/bin/python main.py
 ```
 
-The Reddit commands (`/programmerhumour`, `/wholesomeyuri`) only show up if `reddit_id` and `reddit_secret` are set in `.env`.
+*The Reddit commands will be removed due to API changes.
 
-## Adding amogus reactions
+## Adding reaction images to various commands
 
-Add a line to `amogus_reactions.txt`, or drop a file into `media/amogus/`. No restart needed. Prefer files: links to Discord attachments expire.
-
-`/fih` works the same way with files in `media/fih/`.
+Add a line to `xx_reactions.txt`, or drop a file into `media/xx/`. No restart needed. Prefer files because links to Discord attachments expire.
