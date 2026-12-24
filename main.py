@@ -21,6 +21,7 @@ AMOGUS_FILE = BASE_DIR / "amogus_reactions.txt"
 AMOGUS_MEDIA = BASE_DIR / "media" / "amogus"
 FIH_MEDIA = BASE_DIR / "media" / "fih"
 MESSAGE_LIMIT = 2000
+FAIL_CHANCE = 0.1  # how often /amogus and /fih fail for no reason
 IMAGE_EXTENSIONS = (".png", ".jpg", ".jpeg", ".gif", ".webp")
 
 BANANA_IMAGES = ["https://i.imgur.com/Cx3KeTk.jpg"]
@@ -112,7 +113,11 @@ def load_amogus():
 
 @bot.tree.command(description="Random amogus shitposts and copypastas")
 async def amogus(interaction: discord.Interaction):
-    reaction = random.choice(load_amogus())
+    reactions = load_amogus()
+    if not reactions or random.random() < FAIL_CHANCE:
+        await interaction.response.send_message("it's among us.")
+        return
+    reaction = random.choice(reactions)
     if isinstance(reaction, Path):
         await send_file(interaction, reaction)
     else:
@@ -122,10 +127,10 @@ async def amogus(interaction: discord.Interaction):
 @bot.tree.command(description="fih")
 async def fih(interaction: discord.Interaction):
     files = media_files(FIH_MEDIA)
-    if files:
+    if files and random.random() >= FAIL_CHANCE:
         await send_file(interaction, random.choice(files))
     else:
-        await interaction.response.send_message("no fih :(", ephemeral=True)
+        await interaction.response.send_message("no fih :(")
 
 
 # Gawr Gura function that is there for absolutely no apparent reason

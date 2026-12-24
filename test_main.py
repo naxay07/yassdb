@@ -9,6 +9,12 @@ import pytest
 import main
 
 
+@pytest.fixture(autouse=True)
+def no_random_failures():
+    with patch.object(main, "FAIL_CHANCE", 0):
+        yield
+
+
 def send(content, is_bot=False):
     message = SimpleNamespace(
         content=content, author=SimpleNamespace(bot=is_bot), reply=AsyncMock()
@@ -84,7 +90,18 @@ def test_fih_with_no_files(tmp_path):
     interaction = AsyncMock()
     with patch.object(main, "FIH_MEDIA", tmp_path):
         asyncio.run(main.fih.callback(interaction))
-    interaction.response.send_message.assert_awaited_once_with("no fih :(", ephemeral=True)
+    interaction.response.send_message.assert_awaited_once_with("no fih :(")
+
+
+@pytest.mark.parametrize(
+    "name, reply", [("fih", "no fih :("), ("amogus", "it's among us.")]
+)
+def test_random_failure(name, reply):
+    interaction = AsyncMock()
+    with patch.object(main, "FAIL_CHANCE", 1):
+        asyncio.run(getattr(main, name).callback(interaction))
+    interaction.response.send_message.assert_awaited_once_with(reply)
+    interaction.followup.send.assert_not_awaited()
 
 
 def test_figlet():
