@@ -41,7 +41,7 @@ def test_commands():
     names = {command.name for command in main.bot.tree.get_commands()}
     assert names == {
         "ping", "amogus", "a", "banana", "jojo", "figlet", "owo", "gigachad", "server",
-        "fih",
+        "fih", "antalya",
     }
 
 
@@ -59,7 +59,7 @@ def test_gura_links_announcement():
 
 
 def test_amogus_reactions_are_sendable():
-    reactions = main.load_amogus()
+    reactions = main.load_reactions(main.AMOGUS_FILE, main.AMOGUS_MEDIA)
     assert reactions
     for reaction in reactions:
         if isinstance(reaction, str):
@@ -71,7 +71,7 @@ def test_amogus_picks_up_files(tmp_path):
     (tmp_path / "sus.png").write_bytes(b"x")
     (tmp_path / ".gitkeep").touch()
     with patch.object(main, "AMOGUS_MEDIA", tmp_path):
-        files = [r for r in main.load_amogus() if isinstance(r, Path)]
+        files = [r for r in main.load_reactions(main.AMOGUS_FILE, main.AMOGUS_MEDIA) if isinstance(r, Path)]
         assert files == [tmp_path / "sus.png"]
         interaction = AsyncMock()
         with patch.object(main.random, "choice", return_value=files[0]):
@@ -102,6 +102,14 @@ def test_random_failure(name, reply):
         asyncio.run(getattr(main, name).callback(interaction))
     interaction.response.send_message.assert_awaited_once_with(reply)
     interaction.followup.send.assert_not_awaited()
+
+
+def test_antalya_sends_its_own_reaction():
+    interaction = AsyncMock()
+    with patch.object(main, "ANTALYA_MEDIA", main.BASE_DIR / "does-not-exist"):
+        asyncio.run(main.antalya.callback(interaction))
+    sent = interaction.response.send_message.await_args.args[0]
+    assert sent in main.ANTALYA_FILE.read_text(encoding="utf-8").splitlines()
 
 
 def test_figlet():

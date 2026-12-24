@@ -19,6 +19,8 @@ log = logging.getLogger("yassdb")
 BASE_DIR = Path(__file__).parent
 AMOGUS_FILE = BASE_DIR / "amogus_reactions.txt"
 AMOGUS_MEDIA = BASE_DIR / "media" / "amogus"
+ANTALYA_FILE = BASE_DIR / "antalya_reactions.txt"
+ANTALYA_MEDIA = BASE_DIR / "media" / "antalya"
 FIH_MEDIA = BASE_DIR / "media" / "fih"
 MESSAGE_LIMIT = 2000
 FAIL_CHANCE = 0.1  # how often /amogus and /fih fail for no reason
@@ -104,18 +106,31 @@ async def send_file(interaction, path):
     await interaction.followup.send(file=discord.File(path))
 
 
-def load_amogus():
-    """Text lines from the reactions file, plus every file in media/amogus."""
-    lines = (line.strip() for line in AMOGUS_FILE.read_text(encoding="utf-8").splitlines())
+def load_reactions(text_file, media_folder):
+    """Text lines from the reactions file, plus every file in the media folder."""
+    lines = (line.strip() for line in text_file.read_text(encoding="utf-8").splitlines())
     reactions = [line for line in lines if line and not line.startswith("#")]
-    return reactions + media_files(AMOGUS_MEDIA)
+    return reactions + media_files(media_folder)
 
 
 @bot.tree.command(description="Random amogus shitposts and copypastas")
 async def amogus(interaction: discord.Interaction):
-    reactions = load_amogus()
+    reactions = load_reactions(AMOGUS_FILE, AMOGUS_MEDIA)
     if not reactions or random.random() < FAIL_CHANCE:
         await interaction.response.send_message("it's among us.")
+        return
+    reaction = random.choice(reactions)
+    if isinstance(reaction, Path):
+        await send_file(interaction, reaction)
+    else:
+        await interaction.response.send_message(reaction)
+
+
+@bot.tree.command(description="Random Antalya reactions")
+async def antalya(interaction: discord.Interaction):
+    reactions = load_reactions(ANTALYA_FILE, ANTALYA_MEDIA)
+    if not reactions:
+        await interaction.response.send_message("no antalya :(")
         return
     reaction = random.choice(reactions)
     if isinstance(reaction, Path):
