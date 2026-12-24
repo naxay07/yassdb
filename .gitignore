@@ -287,11 +287,13 @@ dmypy.json
 
 ### other stuff that added by dev ###
 *.log
-bot_token.txt
 .idea/.gitignore
 .idea/inspectionProfiles/profiles_settings.xml
 .idea/misc.xml
-.idea/legaln't_lolibot.iml
 .idea/modules.xml
 .idea/vcs.xml
 main_medoabi.py
+
+# Bot secrets and logs
+bot_token.txt
+*.log
